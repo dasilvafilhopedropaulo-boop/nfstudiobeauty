@@ -85,11 +85,11 @@
                             <label class="block text-xs font-medium text-gray-600 mb-1">Horário</label>
                             <select id="horarioSelect" onchange="verificarHorarioPersonalizado()" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none bg-white">
                                 <option value="">Selecione um horário</option>
-                                <option value="09:00">09:00</option>
-                                <option value="10:30">10:30</option>
-                                <option value="13:00">13:00</option>
-                                <option value="14:30">14:30</option>
-                                <option value="16:00">16:00</option>
+                                <option value="07:00">07:00</option>
+                                <option value="08:00">08:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="13:30">13:30</option>
+                                <option value="15:30">15:30</option>
                                 <option value="17:30">17:30</option>
                                 <option value="outro">➕ Outro horário (Personalizado)</option>
                             </select>
@@ -100,8 +100,13 @@
                             <input type="time" id="horarioPersonalizado" class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none bg-white">
                         </div>
 
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 text-sm flex items-center justify-center gap-2 shadow-sm">
-                            💬 Agendar & Enviar Zap
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="checkbox" id="enviarZapCheck" checked class="w-4 h-4 text-[#d9829b] border-pink-300 rounded focus:ring-[#e8a3b8]">
+                            <label for="enviarZapCheck" class="text-xs font-medium text-gray-700 cursor-pointer">Enviar mensagem automática no WhatsApp</label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-[#d9829b] hover:bg-[#c76e88] text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 text-sm flex items-center justify-center gap-2 shadow-sm">
+                            ✨ Realizar Agendamento
                         </button>
                     </form>
                 </div>
@@ -119,8 +124,8 @@
                             <input type="tel" id="cadTelefone" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none" placeholder="Ex: 27998887766">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Foto da Cliente (Tirar com Câmera ou Galeria)</label>
-                            <input type="file" id="cadFoto" accept="image/*" capture="user" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-[#b85c79] hover:file:bg-pink-100">
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Foto da Cliente (Arquivo do Celular/PC ou Câmera)</label>
+                            <input type="file" id="cadFoto" accept="image/*" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-[#b85c79] hover:file:bg-pink-100">
                         </div>
                         <button type="submit" class="w-full bg-[#d9829b] hover:bg-[#c76e88] text-white font-semibold py-2 px-4 rounded-lg transition text-sm shadow-sm">
                             💾 Salvar Cliente
@@ -198,8 +203,8 @@
         </div>
     </div>
 
-    <!-- Input oculto para carregar foto direto com a câmera ou galeria ao clicar no ícone -->
-    <input type="file" id="inputFotoOculto" accept="image/*" capture="user" class="hidden" onchange="salvarFotoClienteDireto(event)">
+    <!-- Input oculto para carregar foto de arquivo ou câmera ao clicar no ícone -->
+    <input type="file" id="inputFotoOculto" accept="image/*" class="hidden" onchange="salvarFotoClienteDireto(event)">
 
     <!-- Script -->
     <script>
@@ -234,6 +239,7 @@
             painelAgenda.classList.remove('hidden');
             document.body.classList.remove('flex', 'items-center', 'justify-center');
             atualizarClientesSelects();
+            renderizarListaClientesCadastradas();
             renderizarTudo();
         }
 
@@ -262,7 +268,7 @@
             }
         }
 
-        let horariosPadrao = ["09:00", "10:30", "13:00", "14:30", "16:00", "17:30"];
+        let horariosPadrao = ["07:00", "08:00", "10:00", "13:30", "15:30", "17:30"];
         let dataAtual = new Date();
         let diaFiltroSelecionado = 'todos'; 
         let clienteFiltroSelecionado = 'todos'; 
@@ -286,6 +292,7 @@
         const horarioSelect = document.getElementById('horarioSelect');
         const divHorarioPersonalizado = document.getElementById('divHorarioPersonalizado');
         const horarioPersonalizado = document.getElementById('horarioPersonalizado');
+        const enviarZapCheck = document.getElementById('enviarZapCheck');
 
         document.getElementById('data').valueAsDate = new Date();
 
@@ -331,7 +338,7 @@
             atualizarClientesSelects();
             renderizarListaClientesCadastradas();
             renderizarTudo();
-            alert('Cliente cadastrada com sucesso!');
+            alert('Cliente cadastrada e salva com sucesso! 🎉');
             mudarAba('agendar');
         }
 
@@ -353,7 +360,7 @@
                     localStorage.setItem('clientes_nf', JSON.stringify(clientesCadastradas));
                     renderizarListaClientesCadastradas();
                     renderizarTudo();
-                    alert('Foto capturada e salva com sucesso! 📸✨');
+                    alert('Foto salva com sucesso! 📸✨');
                 }
                 clienteIdSelecionadoParaFoto = null;
                 event.target.value = '';
@@ -394,6 +401,7 @@
         function renderizarListaClientesCadastradas() {
             const lista = document.getElementById('listaClientesCadastradas');
             const total = document.getElementById('totalClientes');
+            if (!lista || !total) return;
             lista.innerHTML = '';
             total.textContent = clientesCadastradas.length;
 
@@ -412,14 +420,14 @@
 
                 div.innerHTML = `
                     <div class="flex items-center gap-2.5">
-                        <div class="relative group cursor-pointer" onclick="dispararSeletorFoto(${c.id})" title="Clique para tirar/mudar foto">
+                        <div class="relative group cursor-pointer" onclick="dispararSeletorFoto(${c.id})" title="Clique para escolher foto">
                             ${avatarHtml}
-                            <div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[9px] text-white font-medium">📷 📸</div>
+                            <div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[9px] text-white font-medium">📷</div>
                         </div>
                         <div>
                             <span class="font-bold text-gray-800">${c.nome}</span><br>
                             <span class="text-gray-500">${c.telefone}</span><br>
-                            <button onclick="dispararSeletorFoto(${c.id})" class="text-[10px] text-[#b85c79] hover:underline font-semibold mt-0.5 inline-block">📷 Tirar/Mudar Foto</button>
+                            <button onclick="dispararSeletorFoto(${c.id})" class="text-[10px] text-[#b85c79] hover:underline font-semibold mt-0.5 inline-block">📁 Adicionar/Mudar Foto</button>
                         </div>
                     </div>
                     <button onclick="excluirCliente(${c.id})" class="text-rose-500 hover:text-rose-700 font-medium px-2 py-1">Excluir</button>
@@ -472,13 +480,17 @@
             agendamentos.push(novoAgendamento);
             salvarERenderizar();
 
-            const mensagem = `Olá, *${nome}*. Tudo bem? Passando para confirmar o agendamento no NF STUDIO BEAUTY para o dia *${dataFormatadaExibicao}* às *${horario}*.`;
-            
-            window.open(`https://wa.me/55${telefoneCliente}?text=${encodeURIComponent(mensagem)}`, '_blank');
+            if (enviarZapCheck.checked) {
+                const mensagem = `Olá, *${nome}*. Tudo bem? Passando para confirmar o agendamento no NF STUDIO BEAUTY para o dia *${dataFormatadaExibicao}* às *${horario}*.`;
+                window.open(`https://wa.me/55${telefoneCliente}?text=${encodeURIComponent(mensagem)}`, '_blank');
+            } else {
+                alert('Agendamento salvo com sucesso!');
+            }
 
             form.reset();
             document.getElementById('data').value = dataInput;
             divHorarioPersonalizado.classList.add('hidden');
+            enviarZapCheck.checked = true;
         });
 
         function mudarMes(direcao) {
