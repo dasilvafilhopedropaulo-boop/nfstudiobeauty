@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda - NF STUDIO BEAUTY</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#fcf6f8] min-h-screen flex items-center justify-center p-4 sm:p-6 text-gray-800">
+
+    <!-- TELA DE LOGIN -->
+    <div id="telaLogin" class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden p-8 border border-pink-100">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-[#d9829b]">💅 NF STUDIO BEAUTY</h1>
+            <p class="text-gray-400 text-sm mt-1">Acesse sua agenda restrita</p>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Usuário</label>
+                <input type="text" id="usuario" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none" placeholder="Digite seu usuário">
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Senha</label>
+                <input type="password" id="senha" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none" placeholder="••••••••">
+            </div>
+
+            <p id="erroLogin" class="text-xs text-rose-500 text-center hidden">Usuário ou senha incorretos!</p>
+
+            <button type="submit" class="w-full bg-[#d9829b] hover:bg-[#c76e88] text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 text-sm shadow-sm">
+                Entrar na Agenda
+            </button>
+        </form>
+    </div>
+
+    <!-- PAINEL DA AGENDA -->
+    <div id="painelAgenda" class="max-w-6xl w-full bg-white rounded-2xl shadow-xl overflow-hidden hidden border border-pink-100">
+        <!-- Cabeçalho -->
+        <div class="bg-[#e8a3b8] text-white p-6 text-center relative shadow-sm">
+            <h1 class="text-2xl font-bold tracking-wide">📅 Agenda de Unhas de Gel</h1>
+            <p class="text-pink-50 text-xs font-medium mt-1">NF STUDIO BEAUTY - Controle de Horários</p>
+            <button onclick="sair()" class="absolute right-4 top-4 bg-[#d9829b] hover:bg-[#c76e88] text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-xs">Sair 🔒</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 p-6">
+            
+            <!-- Coluna da Esquerda: Abas (Novo Agendamento / Cadastro de Clientes) -->
+            <div class="bg-pink-50/40 p-5 rounded-xl border border-pink-100 h-fit space-y-6">
+                
+                <!-- Abas de Navegação lateral -->
+                <div class="flex rounded-lg bg-pink-100/60 p-1 text-xs font-semibold">
+                    <button onclick="mudarAba('agendar')" id="abaBtnAgendar" class="flex-1 py-2 rounded-md bg-white text-[#b85c79] shadow-sm transition">Agendar</button>
+                    <button onclick="mudarAba('clientes')" id="abaBtnClientes" class="flex-1 py-2 rounded-md text-gray-500 transition">Clientes 👥</button>
+                </div>
+
+                <!-- SEÇÃO 1: FORMULÁRIO DE AGENDAMENTO -->
+                <div id="secaoAgendar" class="space-y-4">
+                    <h2 class="text-md font-semibold text-gray-700">Novo Agendamento</h2>
+                    <form id="agendamentoForm" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Selecionar Cliente Cadastrada</label>
+                            <select id="selectCliente" onchange="preencherDadosCliente()" class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none bg-white">
+                                <option value="">-- Escolher Cliente --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Nome da Cliente</label>
+                            <input type="text" id="nome" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none" placeholder="Ex: Ana Souza">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp da Cliente (com DDD)</label>
+                            <input type="tel" id="telefone" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none" placeholder="Ex: 27999887766">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Data</label>
+                            <input type="date" id="data" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Horário</label>
+                            <select id="horarioSelect" onchange="verificarHorarioPersonalizado()" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none bg-white">
+                                <option value="">Selecione um horário</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:30">10:30</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:30">14:30</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:30">17:30</option>
+                                <option value="outro">➕ Outro horário (Personalizado)</option>
+                            </select>
+                        </div>
+
+                        <div id="divHorarioPersonalizado" class="hidden">
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Digite o Horário (Ex: 11:15)</label>
+                            <input type="time" id="horarioPersonalizado" class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none bg-white">
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 text-sm flex items-center justify-center gap-2 shadow-sm">
+                            💬 Agendar & Enviar Zap
+                        </button>
+                    </form>
+                </div>
+
+                <!-- SEÇÃO 2: BANCO DE CADASTRO DE CLIENTES -->
+                <div id="secaoClientes" class="space-y-4 hidden">
+                    <h2 class="text-md font-semibold text-gray-700">Cadastrar Nova Cliente</h2>
+                    <form id="clienteForm" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Nome Completo</label>
+                            <input type="text" id="cadNome" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none" placeholder="Ex: Maria Silva">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp (com DDD)</label>
+                            <input type="tel" id="cadTelefone" required class="w-full px-3 py-2 text-sm border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none" placeholder="Ex: 27998887766">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Foto da Cliente (Tirar com Câmera ou Galeria)</label>
+                            <input type="file" id="cadFoto" accept="image/*" capture="user" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-[#b85c79] hover:file:bg-pink-100">
+                        </div>
+                        <button type="submit" class="w-full bg-[#d9829b] hover:bg-[#c76e88] text-white font-semibold py-2 px-4 rounded-lg transition text-sm shadow-sm">
+                            💾 Salvar Cliente
+                        </button>
+                    </form>
+
+                    <div class="pt-3 border-t border-pink-100">
+                        <h3 class="text-xs font-semibold text-gray-700 mb-2">Clientes Cadastradas (<span id="totalClientes">0</span>)</h3>
+                        <div id="listaClientesCadastradas" class="max-h-48 overflow-y-auto space-y-2 pr-1">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Coluna da Direita: Calendário Mensal e Histórico de Horários -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                
+                <!-- CALENDÁRIO MENSAL ESTILO AGENDA -->
+                <div class="bg-white border border-pink-100 rounded-xl p-5 shadow-xs">
+                    <!-- Seletor de Mês e Ano -->
+                    <div class="flex items-center justify-between mb-4">
+                        <button onclick="mudarMes(-1)" class="p-2 rounded-lg bg-pink-50 hover:bg-pink-100 text-gray-700 text-xs font-medium transition">◀ Mês Anterior</button>
+                        <h2 id="mesAnoTitulo" class="text-base font-bold text-gray-800 capitalize"></h2>
+                        <button onclick="mudarMes(1)" class="p-2 rounded-lg bg-pink-50 hover:bg-pink-100 text-gray-700 text-xs font-medium transition">Próximo Mês ▶</button>
+                    </div>
+
+                    <!-- Filtro por Cliente Específica -->
+                    <div class="bg-pink-50/50 p-3 rounded-xl border border-pink-100 mb-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+                        <label class="text-xs font-semibold text-pink-700">🔍 Filtrar por Cliente no Calendário:</label>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <select id="filtroCliente" onchange="mudarFiltroCliente()" class="w-full sm:w-56 px-3 py-1.5 text-xs border border-pink-200 rounded-lg focus:ring-2 focus:ring-[#e8a3b8] focus:outline-none bg-white">
+                                <option value="todos">👤 Mostrar Todas as Clientes</option>
+                            </select>
+                            <button onclick="limparFiltroCliente()" class="text-xs text-[#b85c79] hover:underline font-medium px-1">Limpar</button>
+                        </div>
+                    </div>
+
+                    <!-- Dias da Semana -->
+                    <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-400 mb-2">
+                        <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                    </div>
+
+                    <!-- Grade dos Dias do Mês -->
+                    <div id="miniCalendarioGrid" class="grid grid-cols-7 gap-1.5">
+                        <!-- Preenchido via JavaScript -->
+                    </div>
+
+                    <!-- Status -->
+                    <div class="mt-4 pt-3 border-t border-pink-50 flex items-center justify-between text-xs">
+                        <span id="statusFiltroTexto" class="text-gray-500 font-medium">Mostrando Mês Inteiro</span>
+                        <button onclick="limparFiltro()" class="text-[#b85c79] hover:underline font-semibold">🔄 Resetar Visão</button>
+                    </div>
+                </div>
+
+                <!-- GRADE DE HORÁRIOS DETALHADOS / HISTÓRICO DA CLIENTE -->
+                <div class="bg-white border border-pink-100 rounded-xl p-5 flex flex-col shadow-xs">
+                    <h3 id="tituloHorariosDia" class="text-sm font-bold text-gray-800 mb-3">Horários do Período</h3>
+                    
+                    <!-- Legenda -->
+                    <div id="legendaHorarios" class="flex items-center gap-4 mb-4 text-xs">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-500 rounded-sm inline-block"></span> Disponível (Livre)</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 bg-[#e8a3b8] rounded-sm inline-block"></span> Ocupado</div>
+                    </div>
+
+                    <!-- Lista de Horários -->
+                    <div id="gradeCalendario" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto max-h-[350px] pr-1">
+                        <!-- Preenchido via JavaScript -->
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Input oculto para carregar foto direto com a câmera ou galeria ao clicar no ícone -->
+    <input type="file" id="inputFotoOculto" accept="image/*" capture="user" class="hidden" onchange="salvarFotoClienteDireto(event)">
+
+    <!-- Script -->
+    <script>
+        const USUARIO_CORRETO = "nfstudio";
+        const SENHA_CORRETA = "925140";
+        let clienteIdSelecionadoParaFoto = null;
+
+        const telaLogin = document.getElementById('telaLogin');
+        const painelAgenda = document.getElementById('painelAgenda');
+        const loginForm = document.getElementById('loginForm');
+        const erroLogin = document.getElementById('erroLogin');
+
+        if (sessionStorage.getItem('logadoNF') === 'true') {
+            mostrarAgenda();
+        }
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const usuarioDigitado = document.getElementById('usuario').value.trim();
+            const senhaDigitada = document.getElementById('senha').value.trim();
+
+            if (usuarioDigitado === USUARIO_CORRETO && senhaDigitada === SENHA_CORRETA) {
+                sessionStorage.setItem('logadoNF', 'true');
+                mostrarAgenda();
+            } else {
+                erroLogin.classList.remove('hidden');
+            }
+        });
+
+        function mostrarAgenda() {
+            telaLogin.classList.add('hidden');
+            painelAgenda.classList.remove('hidden');
+            document.body.classList.remove('flex', 'items-center', 'justify-center');
+            atualizarClientesSelects();
+            renderizarTudo();
+        }
+
+        function sair() {
+            sessionStorage.removeItem('logadoNF');
+            window.location.reload();
+        }
+
+        function mudarAba(aba) {
+            const secaoAgendar = document.getElementById('secaoAgendar');
+            const secaoClientes = document.getElementById('secaoClientes');
+            const abaBtnAgendar = document.getElementById('abaBtnAgendar');
+            const abaBtnClientes = document.getElementById('abaBtnClientes');
+
+            if (aba === 'agendar') {
+                secaoAgendar.classList.remove('hidden');
+                secaoClientes.classList.add('hidden');
+                abaBtnAgendar.className = "flex-1 py-2 rounded-md bg-white text-[#b85c79] shadow-sm transition";
+                abaBtnClientes.className = "flex-1 py-2 rounded-md text-gray-500 transition";
+            } else {
+                secaoAgendar.classList.add('hidden');
+                secaoClientes.classList.remove('hidden');
+                abaBtnClientes.className = "flex-1 py-2 rounded-md bg-white text-[#b85c79] shadow-sm transition";
+                abaBtnAgendar.className = "flex-1 py-2 rounded-md text-gray-500 transition";
+                renderizarListaClientesCadastradas();
+            }
+        }
+
+        let horariosPadrao = ["09:00", "10:30", "13:00", "14:30", "16:00", "17:30"];
+        let dataAtual = new Date();
+        let diaFiltroSelecionado = 'todos'; 
+        let clienteFiltroSelecionado = 'todos'; 
+
+        let agendamentos = JSON.parse(localStorage.getItem('agendamentos_nf')) || [];
+        let clientesCadastradas = JSON.parse(localStorage.getItem('clientes_nf')) || [
+            { id: 1, nome: "Ana Souza", telefone: "27999887766", foto: "" },
+            { id: 2, nome: "Mariana Costa", telefone: "27988776655", foto: "" }
+        ];
+
+        const form = document.getElementById('agendamentoForm');
+        const clienteForm = document.getElementById('clienteForm');
+        const mesAnoTitulo = document.getElementById('mesAnoTitulo');
+        const miniCalendarioGrid = document.getElementById('miniCalendarioGrid');
+        const gradeCalendario = document.getElementById('gradeCalendario');
+        const statusFiltroTexto = document.getElementById('statusFiltroTexto');
+        const tituloHorariosDia = document.getElementById('tituloHorariosDia');
+        const legendaHorarios = document.getElementById('legendaHorarios');
+        const selectCliente = document.getElementById('selectCliente');
+        const filtroCliente = document.getElementById('filtroCliente');
+        const horarioSelect = document.getElementById('horarioSelect');
+        const divHorarioPersonalizado = document.getElementById('divHorarioPersonalizado');
+        const horarioPersonalizado = document.getElementById('horarioPersonalizado');
+
+        document.getElementById('data').valueAsDate = new Date();
+
+        function verificarHorarioPersonalizado() {
+            if (horarioSelect.value === 'outro') {
+                divHorarioPersonalizado.classList.remove('hidden');
+                horarioPersonalizado.required = true;
+            } else {
+                divHorarioPersonalizado.classList.add('hidden');
+                horarioPersonalizado.required = false;
+                horarioPersonalizado.value = '';
+            }
+        }
+
+        clienteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const cadNome = document.getElementById('cadNome').value.trim();
+            const cadTelefone = document.getElementById('cadTelefone').value.replace(/\D/g, '');
+            const cadFotoInput = document.getElementById('cadFoto');
+
+            if (clientesCadastradas.some(c => c.nome.toLowerCase() === cadNome.toLowerCase())) {
+                alert('Já existe uma cliente cadastrada com este nome!');
+                return;
+            }
+
+            if (cadFotoInput.files && cadFotoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    salvarNovaCliente(cadNome, cadTelefone, event.target.result);
+                };
+                reader.readAsDataURL(cadFotoInput.files[0]);
+            } else {
+                salvarNovaCliente(cadNome, cadTelefone, "");
+            }
+        });
+
+        function salvarNovaCliente(nome, telefone, fotoBase64) {
+            const novaCliente = { id: Date.now(), nome, telefone, foto: fotoBase64 };
+            clientesCadastradas.push(novaCliente);
+            localStorage.setItem('clientes_nf', JSON.stringify(clientesCadastradas));
+
+            clienteForm.reset();
+            atualizarClientesSelects();
+            renderizarListaClientesCadastradas();
+            renderizarTudo();
+            alert('Cliente cadastrada com sucesso!');
+            mudarAba('agendar');
+        }
+
+        function dispararSeletorFoto(clienteId) {
+            clienteIdSelecionadoParaFoto = clienteId;
+            document.getElementById('inputFotoOculto').click();
+        }
+
+        function salvarFotoClienteDireto(event) {
+            const file = event.target.files[0];
+            if (!file || !clienteIdSelecionadoParaFoto) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Img = e.target.result;
+                const clienteObj = clientesCadastradas.find(c => c.id === clienteIdSelecionadoParaFoto);
+                if (clienteObj) {
+                    clienteObj.foto = base64Img;
+                    localStorage.setItem('clientes_nf', JSON.stringify(clientesCadastradas));
+                    renderizarListaClientesCadastradas();
+                    renderizarTudo();
+                    alert('Foto capturada e salva com sucesso! 📸✨');
+                }
+                clienteIdSelecionadoParaFoto = null;
+                event.target.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function atualizarClientesSelects() {
+            const clienteAtualSelecionado = filtroCliente.value;
+            selectCliente.innerHTML = '<option value="">-- Escolher Cliente --</option>';
+            filtroCliente.innerHTML = '<option value="todos">👤 Mostrar Todas as Clientes</option>';
+
+            clientesCadastradas.forEach(c => {
+                const opt1 = document.createElement('option');
+                opt1.value = c.nome;
+                opt1.textContent = c.nome;
+                selectCliente.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = c.nome;
+                opt2.textContent = c.nome;
+                filtroCliente.appendChild(opt2);
+            });
+
+            filtroCliente.value = clienteAtualSelecionado;
+        }
+
+        function preencherDadosCliente() {
+            const nomeEscolhido = selectCliente.value;
+            if (!nomeEscolhido) return;
+            const clienteEncontrada = clientesCadastradas.find(c => c.nome === nomeEscolhido);
+            if (clienteEncontrada) {
+                document.getElementById('nome').value = clienteEncontrada.nome;
+                document.getElementById('telefone').value = clienteEncontrada.telefone;
+            }
+        }
+
+        function renderizarListaClientesCadastradas() {
+            const lista = document.getElementById('listaClientesCadastradas');
+            const total = document.getElementById('totalClientes');
+            lista.innerHTML = '';
+            total.textContent = clientesCadastradas.length;
+
+            if (clientesCadastradas.length === 0) {
+                lista.innerHTML = `<div class="text-xs text-gray-400 text-center py-2">Nenhuma cliente cadastrada.</div>`;
+                return;
+            }
+
+            clientesCadastradas.forEach(c => {
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between bg-white p-2 rounded-lg border border-pink-100 text-xs shadow-xs";
+                
+                let avatarHtml = c.foto ? 
+                    `<img src="${c.foto}" class="w-10 h-10 rounded-full object-cover border border-pink-200">` : 
+                    `<div class="w-10 h-10 rounded-full bg-pink-100 text-[#b85c79] flex items-center justify-center font-bold text-xs">${c.nome.charAt(0)}</div>`;
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="relative group cursor-pointer" onclick="dispararSeletorFoto(${c.id})" title="Clique para tirar/mudar foto">
+                            ${avatarHtml}
+                            <div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[9px] text-white font-medium">📷 📸</div>
+                        </div>
+                        <div>
+                            <span class="font-bold text-gray-800">${c.nome}</span><br>
+                            <span class="text-gray-500">${c.telefone}</span><br>
+                            <button onclick="dispararSeletorFoto(${c.id})" class="text-[10px] text-[#b85c79] hover:underline font-semibold mt-0.5 inline-block">📷 Tirar/Mudar Foto</button>
+                        </div>
+                    </div>
+                    <button onclick="excluirCliente(${c.id})" class="text-rose-500 hover:text-rose-700 font-medium px-2 py-1">Excluir</button>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        function excluirCliente(id) {
+            if (confirm('Deseja excluir esta cliente do cadastro?')) {
+                clientesCadastradas = clientesCadastradas.filter(c => c.id !== id);
+                localStorage.setItem('clientes_nf', JSON.stringify(clientesCadastradas));
+                atualizarClientesSelects();
+                renderizarListaClientesCadastradas();
+                renderizarTudo();
+            }
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const nome = document.getElementById('nome').value;
+            const telefoneCliente = document.getElementById('telefone').value.replace(/\D/g, '');
+            const dataInput = document.getElementById('data').value;
+            
+            let horario = horarioSelect.value;
+            if (horario === 'outro') {
+                horario = horarioPersonalizado.value;
+                if (!horario) {
+                    alert('Por favor, informe o horário personalizado.');
+                    return;
+                }
+                if (!horariosPadrao.includes(horario)) {
+                    horariosPadrao.push(horario);
+                    horariosPadrao.sort();
+                }
+            }
+
+            const jaOcupado = agendamentos.some(item => item.data === dataInput && item.horario === horario);
+            if (jaOcupado) {
+                alert('Este horário já está ocupado! Escolha outro.');
+                return;
+            }
+
+            const [ano, mes, dia] = dataInput.split('-');
+            const dataFormatadaExibicao = `${dia}/${mes}/${ano}`;
+
+            const novoAgendamento = { id: Date.now(), nome, telefone: telefoneCliente, data: dataInput, horario };
+
+            agendamentos.push(novoAgendamento);
+            salvarERenderizar();
+
+            const mensagem = `Olá, *${nome}*. Tudo bem? Passando para confirmar o agendamento no NF STUDIO BEAUTY para o dia *${dataFormatadaExibicao}* às *${horario}*.`;
+            
+            window.open(`https://wa.me/55${telefoneCliente}?text=${encodeURIComponent(mensagem)}`, '_blank');
+
+            form.reset();
+            document.getElementById('data').value = dataInput;
+            divHorarioPersonalizado.classList.add('hidden');
+        });
+
+        function mudarMes(direcao) {
+            dataAtual.setMonth(dataAtual.getMonth() + direcao);
+            diaFiltroSelecionado = 'todos';
+            renderizarTudo();
+        }
+
+        function limparFiltro() {
+            diaFiltroSelecionado = 'todos';
+            clienteFiltroSelecionado = 'todos';
+            filtroCliente.value = 'todos';
+            renderizarTudo();
+        }
+
+        function limparFiltroCliente() {
+            clienteFiltroSelecionado = 'todos';
+            filtroCliente.value = 'todos';
+            renderizarTudo();
+        }
+
+        function mudarFiltroCliente() {
+            clienteFiltroSelecionado = filtroCliente.value;
+            renderizarTudo();
+        }
+
+        function filtrarPorDia(dataIso) {
+            diaFiltroSelecionado = dataIso;
+            renderizarTudo();
+        }
+
+        function renderizarTudo() {
+            renderizarMiniCalendario();
+            renderizarListaHorarios();
+        }
+
+        function renderizarMiniCalendario() {
+            miniCalendarioGrid.innerHTML = '';
+
+            const ano = dataAtual.getFullYear();
+            const mes = dataAtual.getMonth();
+
+            const nomeMes = dataAtual.toLocaleString('pt-BR', { month: 'long', year: 'numeric' });
+            mesAnoTitulo.textContent = nomeMes;
+
+            const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+            const ultimoDiaDoMes = new Date(ano, mes + 1, 0).getDate();
+
+            for (let i = 0; i < primeiroDiaSemana; i++) {
+                const vazio = document.createElement('div');
+                vazio.className = "h-24 bg-pink-50/20 rounded-lg";
+                miniCalendarioGrid.appendChild(vazio);
+            }
+
+            for (let dia = 1; dia <= ultimoDiaDoMes; dia++) {
+                const diaStr = String(dia).padStart(2, '0');
+                const mesStr = String(mes + 1).padStart(2, '0');
+                const dataIso = `${ano}-${mesStr}-${diaStr}`;
+
+                let agendamentosNoDia = agendamentos.filter(item => item.data === dataIso);
+                if (clienteFiltroSelecionado !== 'todos') {
+                    agendamentosNoDia = agendamentosNoDia.filter(item => item.nome.toLowerCase() === clienteFiltroSelecionado.toLowerCase());
+                }
+
+                const celula = document.createElement('div');
+                celula.className = "h-24 rounded-lg border p-1.5 flex flex-col justify-between overflow-y-auto transition bg-white text-[11px] cursor-pointer hover:border-[#e8a3b8]";
+                celula.onclick = () => filtrarPorDia(dataIso);
+
+                if (diaFiltroSelecionado === dataIso) {
+                    celula.className += "border-[#e8a3b8] ring-2 ring-pink-100 bg-pink-50/30 ";
+                } else {
+                    celula.className += "border-pink-100 ";
+                }
+
+                let htmlConteudo = `
+                    <div class="flex justify-between items-center font-bold text-gray-700">
+                        <span class="${diaFiltroSelecionado === dataIso ? 'bg-[#d9829b] text-white px-1.5 rounded' : ''}">${dia}</span>
+                        ${agendamentosNoDia.length > 0 ? `<span class="text-[9px] bg-pink-100 text-[#b85c79] px-1 rounded">${agendamentosNoDia.length}</span>` : ''}
+                    </div>
+                    <div class="space-y-1 mt-1">
+                `;
+
+                agendamentosNoDia.forEach(ag => {
+                    const cliCadastrada = clientesCadastradas.find(c => c.nome.toLowerCase() === ag.nome.toLowerCase());
+                    let fotoMini = (cliCadastrada && cliCadastrada.foto) ? 
+                        `<img src="${cliCadastrada.foto}" class="w-4 h-4 rounded-full object-cover inline-block mr-1">` : '';
+
+                    htmlConteudo += `
+                        <div class="bg-pink-50 border border-pink-200 text-[#7a384c] px-1 py-0.5 rounded text-[10px] truncate font-medium flex items-center" title="${ag.horario} - ${ag.nome}">
+                            ${fotoMini}
+                            <span class="font-bold text-[#b85c79] mr-1">${ag.horario}</span> <span class="truncate">${ag.nome}</span>
+                        </div>
+                    `;
+                });
+
+                htmlConteudo += `</div>`;
+                celula.innerHTML = htmlConteudo;
+                miniCalendarioGrid.appendChild(celula);
+            }
+
+            let statusTxt = "Mostrando Mês Inteiro";
+            if (clienteFiltroSelecionado !== 'todos') {
+                statusTxt = `Visualizando agendamentos de: ${clienteFiltroSelecionado}`;
+            }
+            statusFiltroTexto.textContent = statusTxt;
+        }
+
+        function renderizarListaHorarios() {
+            gradeCalendario.innerHTML = '';
+
+            if (clienteFiltroSelecionado !== 'todos') {
+                tituloHorariosDia.textContent = `Histórico Geral de Agendamentos: ${clienteFiltroSelecionado}`;
+                legendaHorarios.classList.add('hidden');
+
+                const agendamentosDaCliente = agendamentos.filter(item => item.nome.toLowerCase() === clienteFiltroSelecionado.toLowerCase());
+                agendamentosDaCliente.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+                if (agendamentosDaCliente.length === 0) {
+                    gradeCalendario.innerHTML = `<div class="col-span-full text-center text-gray-400 py-8 text-xs">Nenhum agendamento encontrado para esta cliente em nenhum mês.</div>`;
+                    return;
+                }
+
+                agendamentosDaCliente.forEach(ag => {
+                    const [ano, mes, dia] = ag.data.split('-');
+                    const dataFormatada = `${dia}/${mes}/${ano}`;
+
+                    const cliCadastrada = clientesCadastradas.find(c => c.nome.toLowerCase() === ag.nome.toLowerCase());
+                    let fotoAvatar = (cliCadastrada && cliCadastrada.foto) ? 
+                        `<img src="${cliCadastrada.foto}" class="w-6 h-6 rounded-full object-cover inline-block mr-1.5">` : '';
+
+                    const card = document.createElement('div');
+                    card.className = "p-3 rounded-xl border bg-pink-50/60 border-pink-200 text-gray-800 flex flex-col justify-between transition text-xs shadow-xs";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center font-semibold text-[#b85c79] mb-1">
+                            <span>📅 ${dataFormatada} - ${ag.horario}</span>
+                            <span class="bg-pink-100 text-[#b85c79] px-1.5 py-0.5 rounded text-[10px]">Agendado</span>
+                        </div>
+                        <div class="font-bold text-sm text-gray-900 truncate my-1 flex items-center">
+                            ${fotoAvatar} 👤 ${ag.nome} (${ag.telefone})
+                        </div>
+                        <div class="flex gap-1 mt-2 pt-2 border-t border-pink-100">
+                            <button onclick="reenviarZap('${ag.nome}', '${ag.telefone}', '${dataFormatada}', '${ag.horario}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1 px-2 rounded font-medium text-center">Zap</button>
+                            <button onclick="excluir(${ag.id})" class="bg-white border border-pink-200 hover:bg-pink-50 text-rose-500 py-1 px-2 rounded font-medium">Excluir</button>
+                        </div>
+                    `;
+                    gradeCalendario.appendChild(card);
+                });
+                return;
+            }
+
+            legendaHorarios.classList.remove('hidden');
+            const ano = dataAtual.getFullYear();
+            const mes = dataAtual.getMonth();
+            const ultimoDiaDoMes = new Date(ano, mes + 1, 0).getDate();
+
+            let totalCardsExibidos = 0;
+
+            if (diaFiltroSelecionado === 'todos') {
+                tituloHorariosDia.textContent = "Horários do Mês Inteiro (Clique em um dia acima para filtrar)";
+            } else {
+                const [anoF, mesF, diaF] = diaFiltroSelecionado.split('-');
+                tituloHorariosDia.textContent = `Horários do Dia ${diaF}/${mesF}/${anoF}`;
+            }
+
+            for (let dia = 1; dia <= ultimoDiaDoMes; dia++) {
+                const diaStr = String(dia).padStart(2, '0');
+                const mesStr = String(mes + 1).padStart(2, '0');
+                const dataIso = `${ano}-${mesStr}-${diaStr}`;
+
+                if (diaFiltroSelecionado !== 'todos' && diaFiltroSelecionado !== dataIso) {
+                    continue;
+                }
+
+                let horariosParaExibir = [...horariosPadrao];
+                agendamentos.filter(item => item.data === dataIso).forEach(ag => {
+                    if (!horariosParaExibir.includes(ag.horario)) {
+                        horariosParaExibir.push(ag.horario);
+                    }
+                });
+                horariosParaExibir.sort();
+
+                horariosParaExibir.forEach(horario => {
+                    const agendamentoEncontrado = agendamentos.find(item => item.data === dataIso && item.horario === horario);
+                    
+                    totalCardsExibidos++;
+                    const card = document.createElement('div');
+                    card.className = "p-3 rounded-xl border flex flex-col justify-between transition text-xs shadow-sm";
+
+                    if (agendamentoEncontrado) {
+                        const cliCadastrada = clientesCadastradas.find(c => c.nome.toLowerCase() === agendamentoEncontrado.nome.toLowerCase());
+                        let fotoAvatar = (cliCadastrada && cliCadastrada.foto) ? 
+                            `<img src="${cliCadastrada.foto}" class="w-5 h-5 rounded-full object-cover inline-block mr-1">` : '';
+
+                        card.classList.add('bg-pink-50/60', 'border-pink-200', 'text-gray-800');
+                        card.innerHTML = `
+                            <div class="flex justify-between items-center font-semibold text-[#b85c79] mb-1">
+                                <span>📅 ${diaStr}/${mesStr} - ${horario}</span>
+                                <span class="bg-pink-100 text-[#b85c79] px-1.5 py-0.5 rounded text-[10px]">Ocupado</span>
+                            </div>
+                            <div class="font-bold text-sm text-gray-900 truncate my-1 flex items-center">
+                                ${fotoAvatar} 👤 ${agendamentoEncontrado.nome}
+                            </div>
+                            <div class="flex gap-1 mt-2 pt-2 border-t border-pink-100">
+                                <button onclick="reenviarZap('${agendamentoEncontrado.nome}', '${agendamentoEncontrado.telefone}', '${diaStr}/${mesStr}/${ano}', '${horario}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1 px-2 rounded font-medium text-center">Zap</button>
+                                <button onclick="excluir(${agendamentoEncontrado.id})" class="bg-white border border-pink-200 hover:bg-pink-50 text-rose-500 py-1 px-2 rounded font-medium">Excluir</button>
+                            </div>
+                        `;
+                    } else {
+                        card.classList.add('bg-emerald-50/50', 'border-emerald-200', 'text-emerald-900', 'cursor-pointer', 'hover:bg-emerald-100/60');
+                        card.onclick = () => preencherFormulario(dataIso, horario);
+                        card.innerHTML = `
+                            <div class="flex justify-between items-center font-semibold text-emerald-700 mb-1">
+                                <span>📅 ${diaStr}/${mesStr} - ${horario}</span>
+                                <span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded text-[10px]">Livre</span>
+                            </div>
+                            <div class="text-center font-medium text-emerald-800 py-3">Clique para agendar</div>
+                        `;
+                    }
+
+                    gradeCalendario.appendChild(card);
+                });
+            }
+
+            if (totalCardsExibidos === 0) {
+                gradeCalendario.innerHTML = `<div class="col-span-full text-center text-gray-400 py-8 text-xs">Nenhum horário encontrado para este filtro.</div>`;
+            }
+        }
+
+        function preencherFormulario(dataIso, horario) {
+            document.getElementById('data').value = dataIso;
+            horarioSelect.value = horariosPadrao.includes(horario) ? horario : 'outro';
+            verificarHorarioPersonalizado();
+            if (horarioSelect.value === 'outro') {
+                horarioPersonalizado.value = horario;
+            }
+            document.getElementById('nome').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function salvarERenderizar() {
+            localStorage.setItem('agendamentos_nf', JSON.stringify(agendamentos));
+            renderizarTudo();
+        }
+
+        function reenviarZap(nome, telefoneCliente, dataFormatada, horario) {
+            const mensagem = `Olá, *${nome}*. Tudo bem? Passando para confirmar o agendamento no NF STUDIO BEAUTY para o dia *${dataFormatada}* às *${horario}*.`;
+            window.open(`https://wa.me/55${telefoneCliente}?text=${encodeURIComponent(mensagem)}`, '_blank');
+        }
+
+        function excluir(id) {
+            if (confirm('Deseja liberar este horário (apagar agendamento)?')) {
+                agendamentos = agendamentos.filter(item => item.id !== id);
+                salvarERenderizar();
+            }
+        }
+    </script>
+</body>
+</html>
